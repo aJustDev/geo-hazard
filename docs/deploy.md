@@ -117,7 +117,7 @@ since 2026-08-13, total loss of the host (ADR-0018 amendment).
   never touches it). Retention: 7 daily + 4 weekly.
 - **Offsite**: both daily artifacts are then copied with `rclone` to a
   Cloudflare R2 bucket under the `geohazard/` prefix, using the host-wide
-  credentials file (`R2_ENV_FILE`; the unit sets `/etc/apps/backup.env`). Without
+  credentials file (`R2_ENV_FILE`, default `/etc/apps/backup.env`). Without
   that file the local backup still completes and logs a warning; a failed
   upload fails the run. Remote retention is the bucket's lifecycle rule.
 - **Install the timer** (as the deploy user, needs sudo for the unit files):

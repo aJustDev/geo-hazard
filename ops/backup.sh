@@ -24,9 +24,9 @@ ENV_FILE="${ENV_FILE:-$APP_DIR/.env}"
 BACKUP_DIR="${BACKUP_DIR:-/srv/geohazard-backups}"
 DB_CONTAINER="${DB_CONTAINER:-geohazard-db}"
 DATA_VOLUME="${DATA_VOLUME:-geohazard_geohazard_data}"
-# Las credenciales R2 son del host, compartidas con los demas backups. Viven
-# bajo /etc/ductual por razones historicas: ductual fue el primero en tenerlas.
-R2_ENV_FILE="${R2_ENV_FILE:-/etc/ductual/backup.env}"
+# Credenciales R2 de las apps del host (usuario apps), separadas de las de
+# ductual: su propio bucket y token.
+R2_ENV_FILE="${R2_ENV_FILE:-/etc/apps/backup.env}"
 R2_PREFIX="${R2_PREFIX:-geohazard}"
 
 log() { echo "[backup $(date -Iseconds)] $*"; }
