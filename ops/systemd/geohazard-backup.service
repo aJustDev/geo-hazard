@@ -6,7 +6,9 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
-User=ductual
+User=apps
+# Credenciales R2 propias de las apps del host, separadas de las de ductual.
+Environment=R2_ENV_FILE=/etc/apps/backup.env
 WorkingDirectory=/opt/geohazard
 Environment=BACKUP_DIR=/srv/geohazard-backups
 ExecStart=/opt/geohazard/ops/backup.sh

@@ -117,13 +117,13 @@ since 2026-08-13, total loss of the host (ADR-0018 amendment).
   never touches it). Retention: 7 daily + 4 weekly.
 - **Offsite**: both daily artifacts are then copied with `rclone` to a
   Cloudflare R2 bucket under the `geohazard/` prefix, using the host-wide
-  credentials file (`R2_ENV_FILE`, default `/etc/ductual/backup.env`). Without
+  credentials file (`R2_ENV_FILE`; the unit sets `/etc/apps/backup.env`). Without
   that file the local backup still completes and logs a warning; a failed
   upload fails the run. Remote retention is the bucket's lifecycle rule.
 - **Install the timer** (as the deploy user, needs sudo for the unit files):
   ```
   sudo install -m 0755 -d /srv/geohazard-backups
-  sudo chown ductual:ductual /srv/geohazard-backups
+  sudo chown apps:apps /srv/geohazard-backups
   sudo cp /opt/geohazard/ops/systemd/geohazard-backup.* /etc/systemd/system/
   sudo systemctl daemon-reload
   sudo systemctl enable --now geohazard-backup.timer
@@ -224,13 +224,14 @@ plus the glyphs and sprites of its style. It is built on a dev machine (the
 server has no `pmtiles` CLI) and uploaded by hand:
 ```
 scripts/build_basemap.sh /tmp/basemap-out      # basemap/spain-<YYYYMMDD>.pmtiles + assets/
-rsync -av --progress /tmp/basemap-out/ cartagena:/opt/geohazard-tiles/
+rsync -av --progress --rsync-path='sudo -u apps rsync' /tmp/basemap-out/ cartagena:/opt/geohazard-tiles/
 curl -sI -H 'Range: bytes=0-15' https://geohazard.ajustino.dev/tiles/basemap/spain-<YYYYMMDD>.pmtiles   # 206
 ```
 The file name carries the build date and is cached as immutable: a refresh
 is a new file plus bumping the name in the front, then deleting the old
 file once the front is deployed. One-time setup of the directory:
-`sudo install -d -o ductual -g ductual -m 755 /opt/geohazard-tiles`.
+`sudo install -d -o apps -g apps -m 755 /opt/geohazard-tiles`. The deploy user
+owns it; the admin user uploads through `sudo -u apps` (the `--rsync-path`).
 
 ### Reverse proxy
 
