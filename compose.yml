@@ -50,6 +50,8 @@ services:
   migrate:
     image: geohazard:prod
     container_name: geohazard-migrate
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     build:
       context: .
     env_file: .env
@@ -74,6 +76,11 @@ services:
   api:
     image: geohazard:prod
     container_name: geohazard-api
+    # Endurecido: sin escalar privilegios ni capacidades de Linux. Sin
+    # read_only: DuckDB instala la extension spatial en el home y, si se
+    # queda sin memoria, vuelca temporales en el directorio de trabajo.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     build:
       context: .
     env_file: .env
