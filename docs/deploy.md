@@ -224,14 +224,13 @@ plus the glyphs and sprites of its style. It is built on a dev machine (the
 server has no `pmtiles` CLI) and uploaded by hand:
 ```
 scripts/build_basemap.sh /tmp/basemap-out      # basemap/spain-<YYYYMMDD>.pmtiles + assets/
-rsync -av --progress --rsync-path='sudo -u apps rsync' /tmp/basemap-out/ cartagena:/opt/geohazard-tiles/
+rsync -av --progress /tmp/basemap-out/ cartagena-apps:/opt/geohazard-tiles/   # SSH alias for the deploy user
 curl -sI -H 'Range: bytes=0-15' https://geohazard.ajustino.dev/tiles/basemap/spain-<YYYYMMDD>.pmtiles   # 206
 ```
 The file name carries the build date and is cached as immutable: a refresh
 is a new file plus bumping the name in the front, then deleting the old
 file once the front is deployed. One-time setup of the directory:
-`sudo install -d -o apps -g apps -m 755 /opt/geohazard-tiles`. The deploy user
-owns it; the admin user uploads through `sudo -u apps` (the `--rsync-path`).
+`sudo install -d -o apps -g apps -m 755 /opt/geohazard-tiles`.
 
 ### Reverse proxy
 
