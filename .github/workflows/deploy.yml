@@ -55,6 +55,9 @@ jobs:
       - name: Trigger deploy
         # No se pasa comando: la clave esta restringida en el servidor a un
         # unico script de deploy, asi que SSH lo ejecuta y devuelve su exit code.
+        # Codigo 3: el push cambia compose.yml u ops/backup.sh, que en el
+        # servidor instala root. No se ha desplegado nada; se revisa e instala
+        # con `ssh -t cartagena sudo app-instalar geohazard`, que lanza el deploy.
         run: |
           ssh -i ~/.ssh/id_ed25519 \
             -o StrictHostKeyChecking=yes \

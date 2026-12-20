@@ -6,9 +6,12 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
-User=apps
+# Corre como root: el usuario apps no esta en el grupo docker. Por eso lo que
+# se ejecuta es la copia instalada por root, no el script del checkout: un
+# cambio en ops/backup.sh se revisa e instala con `sudo app-instalar geohazard`
+# (docs/deploy.md).
 # Credenciales R2 propias de las apps del host, separadas de las de ductual.
 Environment=R2_ENV_FILE=/etc/apps/backup.env
 WorkingDirectory=/opt/geohazard
 Environment=BACKUP_DIR=/srv/geohazard-backups
-ExecStart=/opt/geohazard/ops/backup.sh
+ExecStart=/usr/local/sbin/backup-geohazard

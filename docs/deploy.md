@@ -15,10 +15,21 @@ image it runs (ADR-0014).
    (`command="/usr/local/bin/deploy_geohazard"`, plus `no-pty`,
    `no-port-forwarding`, `restrict`): even if the key leaked, all it can do
    is trigger a deploy.
-4. The server-side script (source of truth: [`ops/deploy.sh`](../ops/deploy.sh))
-   resets the checkout to `origin/main`, builds the images, runs Alembic
-   migrations as a blocking one-shot container, recreates the API and smoke
-   tests it locally.
+4. On the server the deploy runs in two halves, both owned by the host and
+   not by this repo (ops repo of the host, `config/apps-deploy/`). The
+   unprivileged half, as the app user, resets the checkout to `origin/main`
+   and checks that `compose.yml` and `ops/backup.sh` match the copies root
+   has installed. If they do, it asks root through one fixed sudo rule to
+   take a pre-migration `pg_dump`, build the images, run Alembic migrations
+   as a blocking one-shot container, recreate the API and smoke test it
+   locally. The app user is not in the `docker` group: a push decides what
+   code runs inside the container, never how the container runs.
+
+   If a push changes `compose.yml` or `ops/backup.sh`, the deploy stops
+   before touching anything and exits with code 3. Review and install it
+   with `ssh -t <host> sudo app-instalar geohazard`: it shows the diff,
+   flags anything that would give the container power over the host,
+   installs the file and runs the deploy.
 5. The workflow finishes with a public smoke test through the reverse proxy:
    `https://geohazard.ajustino.dev/v1/health/liveness`.
 

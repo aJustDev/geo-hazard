@@ -51,6 +51,9 @@ services:
     image: geohazard:prod
     container_name: geohazard-migrate
     security_opt: ["no-new-privileges:true"]
+    # Fijado aqui y no solo en el Dockerfile: este compose lo instala root en el
+    # servidor (docs/deploy.md) y el Dockerfile viene del repo.
+    user: "1000:1000"
     cap_drop: [ALL]
     build:
       context: .
@@ -80,6 +83,9 @@ services:
     # read_only: DuckDB instala la extension spatial en el home y, si se
     # queda sin memoria, vuelca temporales en el directorio de trabajo.
     security_opt: ["no-new-privileges:true"]
+    # Fijado aqui y no solo en el Dockerfile: este compose lo instala root en el
+    # servidor (docs/deploy.md) y el Dockerfile viene del repo.
+    user: "1000:1000"
     cap_drop: [ALL]
     build:
       context: .
